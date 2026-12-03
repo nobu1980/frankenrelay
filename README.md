@@ -14,6 +14,8 @@ FrankenRelay is a static web app that encodes any short message into every chann
 
 Built for **Kiroween 2026** in the *Frankenstein* category. MIT licensed.
 
+**Live demo:** https://rawcdn.githack.com/nobu1980/frankenrelay/main/index.html
+
 ---
 
 ## Running locally
