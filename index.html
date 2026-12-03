@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FrankenRelay — Stitched Messenger</title>
+  <meta name="description" content="Encode any message into Morse beeps, signal-lamp flashes, a fax slip, and a QR code — all at once." />
+  <link rel="stylesheet" href="styles.css" />
+  <!-- QR code library — CDN, falls back gracefully if unavailable -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"
+          integrity="sha512-CNgIRecGo7nphbeZ04Sc13ka07paqdeTu0WR1IM4kNcpmBAUSHSr7FrrA/C60QuOIx9glHcpVxFORmQDzvYY=="
+          crossorigin="anonymous"
+          referrerpolicy="no-referrer"
+          onerror="console.warn('QR CDN unavailable; fallback active.')"></script>
+</head>
+<body data-state="IDLE">
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       HEADER
+  ═══════════════════════════════════════════════════════════════════════ -->
+  <header class="site-header" role="banner">
+    <div class="header-inner">
+      <h1 class="site-title">
+        <span class="title-bolt" aria-hidden="true">***</span>
+        Frank<span class="title-stitch" aria-hidden="true">╋</span>en<span class="title-stitch" aria-hidden="true">╋</span>Relay
+      </h1>
+      <p class="site-tagline">Four channels. One message. Stitched together.</p>
+    </div>
+  </header>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       LAB BENCH — main content
+  ═══════════════════════════════════════════════════════════════════════ -->
+  <main class="lab-bench" role="main">
+
+    <!-- ── SEND PANEL ────────────────────────────────────────────────── -->
+    <section class="panel panel--send" id="send-panel" aria-label="Send a message">
+      <h2 class="panel-title">
+        <span class="panel-stitch" aria-hidden="true">╋</span> TRANSMIT
+      </h2>
+
+      <div class="form-group">
+        <label for="message-input" class="form-label">
+          Message <span class="label-hint">(A–Z, 0–9, basic punctuation)</span>
+        </label>
+        <div class="input-wrapper">
+          <textarea
+            id="message-input"
+            class="message-textarea"
+            rows="3"
+            maxlength="200"
+            placeholder="TYPE YOUR MESSAGE HERE..."
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="characters"
+            spellcheck="false"
+            aria-required="true"
+            aria-describedby="validation-msg char-count"
+          ></textarea>
+          <span id="char-count" class="char-count" aria-live="polite">0 chars</span>
+        </div>
+        <p id="validation-msg" class="validation-msg" role="alert" aria-live="assertive" style="display:none;"></p>
+      </div>
+
+      <!-- Morse preview -->
+      <div class="morse-preview" aria-label="Morse encoding preview">
+        <span class="morse-preview-label">Morse:</span>
+        <code id="morse-display" class="morse-code" aria-live="polite" aria-label="Morse code"></code>
+      </div>
+
+      <!-- Action buttons -->
+      <div class="action-row">
+        <button id="send-btn" class="btn btn--primary btn--send" disabled aria-label="Stitch and send the message on all channels">
+          STITCH &amp; SEND
+        </button>
+        <button id="stop-btn" class="btn btn--danger btn--stop" disabled aria-label="Stop transmission immediately">
+          ■ STOP
+        </button>
+      </div>
+    </section>
+
+    <!-- ── SIGNAL LAMP ───────────────────────────────────────────────── -->
+    <section class="panel panel--lamp" id="lamp-panel" aria-label="Signal lamp and progress">
+      <p class="flash-warning" role="note">
+        <span class="flash-warning__icon" aria-hidden="true">[!]</span>
+        Warning: The signal lamp flashes up to about 4 times per second. If you are sensitive to flashing lights, use Morse audio / FAX / QR channels instead — and the STOP button halts flashing instantly.
+      </p>
+      <h2 class="panel-title">
+        <span class="panel-stitch" aria-hidden="true">╋</span> SIGNAL LAMP
+      </h2>
+
+      <div class="lamp-stage">
+        <div
+          id="signal-lamp"
+          class="signal-lamp"
+          role="status"
+          aria-label="Signal lamp — off"
+          aria-live="off"
+        ></div>
+        <div class="lamp-bolts" aria-hidden="true">
+          <span class="bolt">◈</span>
+          <span class="bolt">◈</span>
+        </div>
+      </div>
+
+      <!-- Progress meter -->
+      <div class="progress-container" aria-label="Transmission progress">
+        <div
+          id="progress-bar"
+          class="progress-bar"
+          role="progressbar"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow="0"
+          aria-label="Transmission progress"
+        >
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+        <span class="progress-label" aria-hidden="true">TRANSMISSION PROGRESS</span>
+      </div>
+    </section>
+
+    <!-- ── FAX SLIP ──────────────────────────────────────────────────── -->
+    <section class="panel panel--fax" id="fax-panel" aria-label="Fax transmission slip">
+      <h2 class="panel-title">
+        <span class="panel-stitch" aria-hidden="true">╋</span> FAX SLIP
+      </h2>
+
+      <div id="fax-container" class="fax-container" aria-live="polite">
+        <p class="panel-placeholder">Transmission slip will appear here after sending.</p>
+      </div>
+
+      <div class="fax-actions">
+        <button id="print-btn" class="btn btn--secondary" aria-label="Print the fax transmission slip">
+          [PTR] PRINT SLIP
+        </button>
+      </div>
+    </section>
+
+    <!-- ── QR PANEL ──────────────────────────────────────────────────── -->
+    <section class="panel panel--qr" id="qr-panel" aria-label="QR code channel">
+      <h2 class="panel-title">
+        <span class="panel-stitch" aria-hidden="true">╋</span> QR CHANNEL
+      </h2>
+
+      <div id="qr-container" class="qr-container" aria-live="polite">
+        <p class="panel-placeholder">QR code will appear here after sending.</p>
+      </div>
+    </section>
+
+    <!-- ── DECODE PANEL ──────────────────────────────────────────────── -->
+    <section class="panel panel--decode" id="decode-panel" aria-label="Decode received Morse">
+      <h2 class="panel-title">
+        <span class="panel-stitch" aria-hidden="true">╋</span> DECODE &amp; REVIVE
+      </h2>
+
+      <div class="form-group">
+        <label for="decode-input" class="form-label">
+          Paste Morse <span class="label-hint">(letters by space, words by " / ")</span>
+        </label>
+        <textarea
+          id="decode-input"
+          class="message-textarea message-textarea--mono"
+          rows="4"
+          placeholder=".... . .-.. .-.. --- / .-- --- .-. .-.. -.."
+          autocomplete="off"
+          autocorrect="off"
+          spellcheck="false"
+          aria-label="Morse input for decoding"
+        ></textarea>
+      </div>
+
+      <div class="action-row">
+        <button id="decode-revive-btn" class="btn btn--primary" aria-label="Decode the Morse and revive the message">
+          REVIVE
+        </button>
+        <button id="decode-speak-btn" class="btn btn--secondary" disabled aria-label="Read decoded message aloud">
+          [SPK] SPEAK
+        </button>
+      </div>
+
+      <p id="decode-speak-note" class="speak-note" style="display:none;">
+        Speech synthesis not available in this browser.
+      </p>
+
+      <div
+        id="decode-result"
+        class="decode-result"
+        role="region"
+        aria-label="Decoded message"
+        aria-live="polite"
+      ></div>
+    </section>
+
+  </main>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       FOOTER
+  ═══════════════════════════════════════════════════════════════════════ -->
+  <footer class="site-footer" role="contentinfo">
+    <p>FrankenRelay — Kiroween 2026 — Static, offline-capable, no tracking.</p>
+  </footer>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

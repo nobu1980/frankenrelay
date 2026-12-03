@@ -1,0 +1,669 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   FrankenRelay — styles.css
+   Frankenstein laboratory theme: near-black, electric-green, stitched panels.
+   Every decorative element is functional:
+     • The lamp IS the signal lamp
+     • The meter IS playback progress
+     • Stitches (╋) mark boundaries between the stitched technologies
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── Custom properties ────────────────────────────────────────────────────── */
+:root {
+  --bg:          #080c08;
+  --bg-panel:    #0d130d;
+  --bg-input:    #060b06;
+  --green:       #00ff41;
+  --green-dim:   #00cc33;
+  --green-faint: #003311;
+  --amber:       #ffaa00;
+  --red:         #ff3333;
+  --white:       #c8e8c8;
+  --stitch:      #005522;
+  --stitch-hi:   #00ff41;
+  --font-mono:   'Courier New', Courier, monospace;
+  --font-ui:     'Courier New', Courier, monospace;
+  --radius:      4px;
+  --lamp-off:    #1a1a0a;
+  --lamp-on:     #ffff44;
+  --lamp-glow:   #ffff44;
+  --unit: 120ms; /* mirrors js/player.js UNIT */
+}
+
+/* ── Reset & base ─────────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { font-size: 16px; scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--white);
+  font-family: var(--font-ui);
+  line-height: 1.5;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  /* Subtle scanline texture */
+  background-image: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0,255,65,0.015) 2px,
+    rgba(0,255,65,0.015) 4px
+  );
+}
+
+/* ── Focus styles ─────────────────────────────────────────────────────────── */
+:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 3px;
+}
+
+/* ── Header ───────────────────────────────────────────────────────────────── */
+.site-header {
+  border-bottom: 2px solid var(--stitch);
+  padding: 1.25rem 1.5rem;
+  text-align: center;
+  position: relative;
+}
+.site-header::before,
+.site-header::after {
+  content: '╋ ╋ ╋ ╋ ╋ ╋ ╋ ╋ ╋ ╋ ╋ ╋ ╋ ╋ ╋ ╋ ╋ ╋ ╋ ╋';
+  display: block;
+  color: var(--stitch);
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.site-header::after {
+  margin-top: 0.75rem;
+}
+.header-inner { margin: 0.5rem 0; }
+
+.site-title {
+  font-size: clamp(1.6rem, 5vw, 2.8rem);
+  font-weight: bold;
+  letter-spacing: 0.1em;
+  color: var(--green);
+  text-shadow:
+    0 0 8px  rgba(0,255,65,0.9),
+    0 0 20px rgba(0,255,65,0.5);
+}
+.title-bolt { color: var(--amber); }
+.title-stitch {
+  color: var(--stitch-hi);
+  font-size: 0.75em;
+  vertical-align: middle;
+}
+
+.site-tagline {
+  color: var(--green-dim);
+  font-size: 0.85rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  margin-top: 0.25rem;
+}
+
+/* ── Lab bench grid ───────────────────────────────────────────────────────── */
+.lab-bench {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: auto;
+  gap: 0;
+  max-width: 1200px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 0;
+}
+
+/* Grid placement */
+.panel--send   { grid-column: 1; grid-row: 1; }
+.panel--lamp   { grid-column: 2; grid-row: 1; }
+.panel--fax    { grid-column: 1; grid-row: 2; }
+.panel--qr     { grid-column: 2; grid-row: 2; }
+.panel--decode { grid-column: 1 / -1; grid-row: 3; }
+
+/* ── Panels ───────────────────────────────────────────────────────────────── */
+.panel {
+  border: 1px solid var(--stitch);
+  padding: 1.5rem;
+  position: relative;
+  background: var(--bg-panel);
+}
+/* Stitched corner marks */
+.panel::before {
+  content: '╋';
+  position: absolute;
+  top: -0.6em;
+  left: -0.4em;
+  color: var(--stitch-hi);
+  font-size: 1.1rem;
+  line-height: 1;
+  pointer-events: none;
+}
+.panel::after {
+  content: '╋';
+  position: absolute;
+  bottom: -0.6em;
+  right: -0.4em;
+  color: var(--stitch-hi);
+  font-size: 1.1rem;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.panel-title {
+  font-size: 0.8rem;
+  letter-spacing: 0.25em;
+  color: var(--green);
+  text-transform: uppercase;
+  margin-bottom: 1.25rem;
+  border-bottom: 1px solid var(--stitch);
+  padding-bottom: 0.5rem;
+}
+.panel-stitch { color: var(--stitch-hi); margin-right: 0.4em; }
+
+.panel-placeholder {
+  color: var(--stitch-hi);
+  font-size: 0.8rem;
+  font-style: italic;
+  opacity: 0.6;
+}
+
+/* ── Form controls ────────────────────────────────────────────────────────── */
+.form-group { margin-bottom: 1rem; }
+.form-label {
+  display: block;
+  font-size: 0.75rem;
+  letter-spacing: 0.15em;
+  color: var(--green-dim);
+  text-transform: uppercase;
+  margin-bottom: 0.4rem;
+}
+.label-hint {
+  font-size: 0.7rem;
+  color: var(--stitch-hi);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.input-wrapper { position: relative; }
+
+.message-textarea {
+  width: 100%;
+  background: var(--bg-input);
+  color: var(--green);
+  border: 1px solid var(--stitch);
+  border-radius: var(--radius);
+  padding: 0.6rem 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  resize: vertical;
+  caret-color: var(--green);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.message-textarea::placeholder { color: var(--stitch-hi); opacity: 0.6; }
+.message-textarea:focus-visible {
+  outline: none;
+  border-color: var(--green);
+  box-shadow: 0 0 0 2px rgba(0,255,65,0.25);
+}
+.message-textarea--mono { font-size: 0.85rem; }
+
+.message-textarea.input--invalid {
+  border-color: var(--red);
+  box-shadow: 0 0 0 2px rgba(255,51,51,0.25);
+}
+
+.char-count {
+  position: absolute;
+  bottom: 0.35rem;
+  right: 0.5rem;
+  font-size: 0.65rem;
+  color: var(--stitch-hi);
+  pointer-events: none;
+}
+
+.validation-msg {
+  color: var(--red);
+  font-size: 0.75rem;
+  margin-top: 0.4rem;
+  line-height: 1.4;
+}
+
+/* ── Morse preview ────────────────────────────────────────────────────────── */
+.morse-preview {
+  background: rgba(0,0,0,0.5);
+  border: 1px solid var(--stitch);
+  border-radius: var(--radius);
+  padding: 0.5rem 0.75rem;
+  margin-bottom: 1rem;
+  min-height: 2.5rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.morse-preview-label {
+  font-size: 0.65rem;
+  letter-spacing: 0.15em;
+  color: var(--green-dim);
+  text-transform: uppercase;
+  white-space: nowrap;
+  padding-top: 0.1rem;
+}
+.morse-code {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  color: var(--amber);
+  word-break: break-all;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+/* ── Buttons ──────────────────────────────────────────────────────────────── */
+.action-row {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 0.5rem;
+}
+
+.btn {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  border: 1px solid;
+  border-radius: var(--radius);
+  padding: 0.5rem 1rem;
+  cursor: pointer;
+  transition: background 0.1s, color 0.1s, box-shadow 0.1s, opacity 0.1s;
+  line-height: 1;
+}
+.btn:disabled,
+.btn[aria-disabled="true"] {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.btn--primary {
+  background: var(--green-faint);
+  color: var(--green);
+  border-color: var(--green);
+}
+.btn--primary:not(:disabled):hover {
+  background: var(--green);
+  color: var(--bg);
+  box-shadow: 0 0 10px rgba(0,255,65,0.6);
+}
+.btn--secondary {
+  background: transparent;
+  color: var(--green-dim);
+  border-color: var(--stitch);
+}
+.btn--secondary:not(:disabled):hover {
+  border-color: var(--green-dim);
+  color: var(--green);
+}
+.btn--danger {
+  background: transparent;
+  color: var(--red);
+  border-color: var(--red);
+}
+.btn--danger:not(:disabled):hover {
+  background: var(--red);
+  color: var(--bg);
+  box-shadow: 0 0 10px rgba(255,51,51,0.5);
+}
+
+/* ── Signal lamp panel ────────────────────────────────────────────────────── */
+.flash-warning {
+  font-size: 0.72rem;
+  line-height: 1.5;
+  color: var(--amber);
+  border: 1px solid var(--amber);
+  border-radius: var(--radius);
+  padding: 0.45rem 0.6rem;
+  margin-bottom: 1rem;
+  background: rgba(255,170,0,0.07);
+}
+.flash-warning__icon {
+  font-weight: bold;
+  margin-right: 0.3em;
+  letter-spacing: 0;
+}
+
+/* ── Signal Lamp ──────────────────────────────────────────────────────────── */
+.lamp-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+.lamp-bolts {
+  display: flex;
+  gap: 3rem;
+  color: var(--stitch-hi);
+  font-size: 1rem;
+}
+.bolt { opacity: 0.5; }
+
+.signal-lamp {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: var(--lamp-off);
+  border: 3px solid #333;
+  position: relative;
+  transition: none; /* flashing must be instant, no CSS transition */
+  box-shadow:
+    inset 0 -4px 10px rgba(0,0,0,0.6),
+    0 0 0 4px #1a1a0a,
+    0 0 0 6px #2a2a2a;
+}
+/* Lamp "on" state — toggled by player.js via classList */
+.signal-lamp.lamp-on {
+  background: var(--lamp-on);
+  box-shadow:
+    inset 0 -4px 10px rgba(255,255,0,0.3),
+    0 0 0 4px #2a2800,
+    0 0 0 6px #3a3a00,
+    0 0 30px 10px rgba(255,255,100,0.6),
+    0 0 60px 20px rgba(255,255,100,0.3);
+  border-color: #888800;
+}
+/* Filament detail */
+.signal-lamp::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 30px;
+  height: 50px;
+  transform: translate(-50%, -60%);
+  border: 2px solid rgba(255,200,0,0.15);
+  border-radius: 50% 50% 0 0;
+  pointer-events: none;
+}
+.signal-lamp.lamp-on::before {
+  border-color: rgba(255,220,0,0.5);
+}
+
+/* ── Progress meter ───────────────────────────────────────────────────────── */
+.progress-container {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+.progress-bar {
+  width: 100%;
+  height: 14px;
+  background: rgba(0,0,0,0.5);
+  border: 1px solid var(--stitch);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--green-faint), var(--green));
+  transition: width 50ms linear;
+  box-shadow: 2px 0 8px rgba(0,255,65,0.6);
+}
+.progress-label {
+  font-size: 0.6rem;
+  letter-spacing: 0.2em;
+  color: var(--stitch-hi);
+  text-align: center;
+}
+
+/* ── Fax slip ─────────────────────────────────────────────────────────────── */
+.fax-container {
+  margin-bottom: 1rem;
+  min-height: 100px;
+}
+
+.fax-slip {
+  background: #f4f0e8;
+  color: #111;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  border: 1px solid #bbb;
+  box-shadow: 2px 2px 8px rgba(0,0,0,0.5);
+  overflow: hidden;
+  position: relative;
+}
+.fax-header {
+  background: #111;
+  color: #f4f0e8;
+  padding: 0.4rem 0.75rem;
+  font-size: 0.7rem;
+  letter-spacing: 0.15em;
+}
+.fax-logo { font-weight: bold; }
+
+/* Scanline reveal: mask slides down from top to reveal content */
+.fax-scanline-mask {
+  clip-path: inset(0 0 100% 0); /* hidden by default */
+}
+.fax-scanline-mask.fax-reveal {
+  animation: scanReveal 1.4s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+}
+@keyframes scanReveal {
+  from { clip-path: inset(0 0 100% 0); }
+  to   { clip-path: inset(0 0 0% 0); }
+}
+/* Scanline stripe on top of reveal */
+.fax-scanline-mask.fax-reveal::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: rgba(0,255,65,0.4);
+  animation: scanLine 1.4s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+  pointer-events: none;
+  z-index: 10;
+}
+@keyframes scanLine {
+  from { top: 0; }
+  to   { top: 100%; }
+}
+
+.fax-body { padding: 0.75rem; }
+.fax-row {
+  display: flex;
+  gap: 0.75rem;
+  margin-bottom: 0.4rem;
+  border-bottom: 1px dashed #ccc;
+  padding-bottom: 0.3rem;
+}
+.fax-row:last-of-type { border-bottom: none; }
+.fax-row--message,
+.fax-row--morse { align-items: flex-start; }
+
+.fax-label {
+  min-width: 7rem;
+  font-weight: bold;
+  color: #444;
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding-top: 0.1rem;
+  flex-shrink: 0;
+}
+.fax-value { color: #111; word-break: break-word; }
+.fax-txid { font-weight: bold; letter-spacing: 0.1em; }
+.fax-message-text { font-size: 0.85rem; }
+
+.fax-morse {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  line-height: 1.6;
+  color: #333;
+  white-space: pre-wrap;
+  word-break: break-all;
+  margin: 0;
+}
+.fax-footer-line {
+  text-align: center;
+  font-size: 0.6rem;
+  letter-spacing: 0.15em;
+  color: #666;
+  padding-top: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+.fax-actions { margin-top: 0.5rem; }
+
+/* ── QR panel ─────────────────────────────────────────────────────────────── */
+.qr-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 100px;
+}
+.qr-canvas-wrapper {
+  padding: 8px;
+  background: #0a0a0a;
+  border: 2px solid var(--green-faint);
+  line-height: 0;
+}
+.qr-canvas-wrapper canvas,
+.qr-canvas-wrapper img {
+  display: block;
+}
+.qr-caption {
+  font-size: 0.7rem;
+  color: var(--green-dim);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.qr-fallback-notice {
+  font-size: 0.75rem;
+  color: var(--amber);
+  text-align: center;
+}
+.qr-fallback-text {
+  width: 100%;
+  background: var(--bg-input);
+  color: var(--green);
+  border: 1px solid var(--stitch);
+  border-radius: var(--radius);
+  padding: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  resize: none;
+}
+
+/* ── Decode panel ─────────────────────────────────────────────────────────── */
+.panel--decode { padding-bottom: 2rem; }
+.decode-result {
+  margin-top: 1.25rem;
+  font-size: 1.5rem;
+  letter-spacing: 0.08em;
+  min-height: 2em;
+  line-height: 1.6;
+  word-break: break-word;
+}
+.decode-char { color: var(--green); }
+.decode-char--unknown {
+  color: var(--red);
+  text-decoration: underline wavy var(--red);
+  cursor: help;
+}
+.decode-word-sep { color: var(--stitch-hi); }
+.speak-note {
+  font-size: 0.75rem;
+  color: var(--amber);
+  margin-top: 0.5rem;
+}
+
+/* ── Footer ───────────────────────────────────────────────────────────────── */
+.site-footer {
+  border-top: 1px solid var(--stitch);
+  padding: 0.75rem 1.5rem;
+  text-align: center;
+  font-size: 0.65rem;
+  color: var(--stitch-hi);
+  letter-spacing: 0.1em;
+}
+
+/* ── State-driven visibility ──────────────────────────────────────────────── */
+/* Lamp flickers only during SENDING */
+body:not([data-state="SENDING"]) .signal-lamp {
+  /* Ensure it's definitely off when not sending */
+}
+
+/* ── Responsive ───────────────────────────────────────────────────────────── */
+@media (max-width: 700px) {
+  .lab-bench {
+    grid-template-columns: 1fr;
+  }
+  .panel--send,
+  .panel--lamp,
+  .panel--fax,
+  .panel--qr,
+  .panel--decode {
+    grid-column: 1;
+  }
+  .panel--send   { grid-row: 1; }
+  .panel--lamp   { grid-row: 2; }
+  .panel--fax    { grid-row: 3; }
+  .panel--qr     { grid-row: 4; }
+  .panel--decode { grid-row: 5; }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   PRINT STYLESHEET — isolates only the fax slip
+   ══════════════════════════════════════════════════════════════════════════ */
+@media print {
+  /* Hide everything */
+  body > * { display: none !important; }
+
+  /* Show only the fax slip */
+  .lab-bench,
+  #fax-panel {
+    display: block !important;
+  }
+  .lab-bench > *:not(#fax-panel) { display: none !important; }
+  #fax-panel > *:not(.fax-container) { display: none !important; }
+
+  /* Reset lab styles so slip prints cleanly on white */
+  body {
+    background: white !important;
+    background-image: none !important;
+    color: black !important;
+  }
+  .fax-container {
+    display: block !important;
+  }
+  .fax-slip {
+    box-shadow: none;
+    border: 1px solid #999;
+    page-break-inside: avoid;
+  }
+  /* Ensure the mask is fully revealed for print */
+  .fax-scanline-mask {
+    clip-path: none !important;
+    animation: none !important;
+  }
+  .fax-scanline-mask::before { display: none !important; }
+
+  /* Full-width on paper */
+  .fax-container,
+  .fax-slip {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  /* Show the site-header as a simple heading */
+  .site-header {
+    display: block !important;
+  }
+  .site-header::before,
+  .site-header::after { display: none !important; }
+}
